@@ -1,0 +1,9 @@
+ollama_data/
+__pycache__/
+.pytest_cache/
+.git/
+venv/
+.env
+*.pyc
+*.pyo
+*.pyd

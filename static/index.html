@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoDebate AI | Climate Policy Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Custom JS -->
+    <script src="/static/script.js" defer></script>
+</head>
+<body>
+    <!-- Background glow animations -->
+    <div class="glow-bg">
+        <div class="glow-sphere glow-sphere-1"></div>
+        <div class="glow-sphere glow-sphere-2"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-earth-americas"></i>
+                </div>
+                <div>
+                    <h1>EcoDebate <span class="gradient-text">AI</span></h1>
+                    <p class="subtitle">Multi-Agent Climate Policy Simulator</p>
+                </div>
+            </div>
+            <div class="server-status">
+                <span class="status-indicator online"></span>
+                <span>FastAPI + Ollama Active</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-workspace">
+            <!-- Left Panel: Setup & Controls -->
+            <section class="control-panel">
+                <div class="glass-card">
+                    <h2 class="section-title"><i class="fa-solid fa-sliders"></i> Simulator Controls</h2>
+                    
+                    <form id="debate-form" class="debate-form">
+                        <div class="form-group">
+                            <label for="topic">Debate Topic</label>
+                            <textarea id="topic" name="topic" rows="3" placeholder="Enter a climate policy topic..." required>Carbon Border Adjustment Mechanism (CBAM) and its impact on global trade and emission reductions.</textarea>
+                            
+                            <div class="suggestions-box">
+                                <span class="suggestion-tag" data-topic="A global carbon tax on imports (Carbon Border Adjustment) to level the playing field.">Carbon Tax on Imports</span>
+                                <span class="suggestion-tag" data-topic="Transitioning to 100% renewable electricity by 2040 through federal subsidies.">100% Renewables by 2040</span>
+                                <span class="suggestion-tag" data-topic="Banning the sale of internal combustion engine vehicles by 2035.">Ban Gas Cars by 2035</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="label-with-value">
+                                <label for="rounds">Debate Rounds</label>
+                                <span id="rounds-value" class="badge">2 Rounds</span>
+                            </div>
+                            <input type="range" id="rounds" name="rounds" min="1" max="5" value="2" step="1">
+                            <div class="range-labels">
+                                <span>1</span>
+                                <span>2</span>
+                                <span>3</span>
+                                <span>4</span>
+                                <span>5</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="start-btn" class="btn btn-primary">
+                            <span id="btn-text">Start Simulation</span>
+                            <span id="btn-loader" class="loader hidden"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Policies Quick View -->
+                <div class="glass-card policies-viewer-card">
+                    <h2 class="section-title"><i class="fa-solid fa-book-open"></i> Policy Reference</h2>
+                    <p class="viewer-description">Click a country to load its RAG policy documentation from the API.</p>
+                    <div class="country-tabs">
+                        <button class="tab-btn" data-country="usa"><i class="fa-solid fa-flag-usa"></i> USA</button>
+                        <button class="tab-btn" data-country="eu"><i class="fa-solid fa-flag"></i> EU</button>
+                        <button class="tab-btn" data-country="china"><i class="fa-solid fa-flag"></i> China</button>
+                    </div>
+                    <div id="policy-content-area" class="policy-content-area empty">
+                        <div class="placeholder-text">
+                            <i class="fa-solid fa-file-invoice"></i>
+                            <p>Select a country tab above to fetch policies.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Debate Feed -->
+            <section class="feed-panel">
+                <div class="glass-card feed-card">
+                    <div class="feed-header">
+                        <h2 class="section-title"><i class="fa-solid fa-comments"></i> Live Transcript Feed</h2>
+                        <span id="message-count" class="badge hidden">0 Messages</span>
+                    </div>
+
+                    <!-- Dynamic Debate Feed -->
+                    <div id="debate-feed" class="debate-feed">
+                        <!-- Empty State -->
+                        <div id="feed-empty-state" class="feed-empty-state">
+                            <div class="empty-icon-container">
+                                <i class="fa-solid fa-comments-dollar pulsing"></i>
+                            </div>
+                            <h3>Awaiting Simulation</h3>
+                            <p>Enter a topic and rounds, then start the debate to watch agents discuss and state their positions.</p>
+                        </div>
+
+                        <!-- Loading State (Skeleton Screen) -->
+                        <div id="feed-loading-state" class="feed-loading-state hidden">
+                            <div class="skeleton-card">
+                                <div class="skeleton-header">
+                                    <div class="skeleton-avatar"></div>
+                                    <div class="skeleton-meta">
+                                        <div class="skeleton-line short"></div>
+                                        <div class="skeleton-line x-short"></div>
+                                    </div>
+                                </div>
+                                <div class="skeleton-body">
+                                    <div class="skeleton-line"></div>
+                                    <div class="skeleton-line"></div>
+                                    <div class="skeleton-line short"></div>
+                                </div>
+                            </div>
+                            <div class="loading-status-text">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <span id="loading-step-text">USA agent is analyzing policies and preparing response...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Climate Policy Debate Simulator. Powered by local LLM orchestration & FastAPI.</p>
+        </footer>
+    </div>
+</body>
+</html>
